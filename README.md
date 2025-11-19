@@ -26,7 +26,8 @@ API REST para gerar QR Codes personalizáveis com suporte para cores, tamanhos e
 
 ```bash
 # Clone o repositório
-git clone https://github.com/seu-usuario/qr-code-generator.git
+git clone https://github.com/SantanaDev0/qr-code-generator.git
+
 
 # Entre no diretório
 cd qr-code-generator
