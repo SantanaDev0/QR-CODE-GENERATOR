@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator - Gerador de QR Codes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      max-width: 900px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      background: #f7f7f7;
+      border-bottom: 2px solid #e0e0e0;
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 15px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #666;
+      transition: all 0.3s;
+      white-space: nowrap;
+      min-width: 120px;
+    }
+
+    .tab:hover {
+      background: #fff;
+      color: #667eea;
+    }
+
+    .tab.active {
+      background: white;
+      color: #667eea;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 30px;
+      animation: fadeIn 0.3s;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .color-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .color-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="color"] {
+      width: 60px;
+      height: 45px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 100%;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .result {
+      display: none;
+      margin-top: 30px;
+      padding: 20px;
+      background: #f7f7f7;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .result.show {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    .result img {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+    }
+
+    .btn-secondary {
+      background: #4CAF50;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .example {
+      background: #fff3cd;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 0.85rem;
+      border-left: 4px solid #ffc107;
+    }
+
+    .example strong {
+      color: #856404;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .color-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .tab {
+        font-size: 0.8rem;
+        padding: 12px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📱 QR Code Generator</h1>
+      <p>Gere QR Codes personalizados de forma simples e rápida</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('simple')">QR Simples</button>
+      <button class="tab" onclick="showTab('custom')">Personalizado</button>
+      <button class="tab" onclick="showTab('wifi')">WiFi</button>
+      <button class="tab" onclick="showTab('vcard')">Contato</button>
+    </div>
+
+    <!-- Tab 1: QR Code Simples -->
+    <div id="simple" class="tab-content active">
+      <div class="example">
+        <strong>Exemplo:</strong> Cole qualquer URL ou texto para gerar um QR Code rapidamente!
+      </div>
+
+      <div class="form-group">
+        <label for="simple-text">URL ou Texto</label>
+        <input type="text" id="simple-text" placeholder="https://github.com" value="https://github.com">
+      </div>
+
+      <div class="form-group">
+        <label for="simple-width">Tamanho (pixels)</label>
+        <input type="number" id="simple-width" value="300" min="100" max="1000">
+      </div>
+
+      <button class="btn" onclick="generateSimple()">Gerar QR Code</button>
+
+      <div class="loading" id="simple-loading">
+        <div class="spinner"></div>
+        Gerando QR Code...
+      </div>
+
+      <div class="result" id="simple-result">
+        <img id="simple-qr" alt="QR Code">
+        <button class="btn btn-secondary" onclick="downloadQR('simple-qr', 'qrcode-simple.png')">Baixar QR Code</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: QR Code Personalizado -->
+    <div id="custom" class="tab-content">
+      <div class="example">
+        <strong>Dica:</strong> Personalize as cores e o tamanho do seu QR Code!
+      </div>
+
+      <div class="form-group">
+        <label for="custom-text">URL ou Texto</label>
+        <input type="text" id="custom-text" placeholder="https://www.youtube.com" value="https://www.youtube.com">
+      </div>
+
+      <div class="form-group">
+        <label for="custom-width">Tamanho (pixels)</label>
+        <input type="number" id="custom-width" value="500" min="100" max="1000">
+      </div>
+
+      <div class="color-inputs">
+        <div class="form-group">
+          <label for="custom-dark">Cor dos Pontos</label>
+          <div class="color-input-group">
+            <input type="color" id="custom-dark" value="#FF0000">
+            <input type="text" id="custom-dark-hex" value="#FF0000" placeholder="#000000">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="custom-light">Cor do Fundo</label>
+          <div class="color-input-group">
+            <input type="color" id="custom-light" value="#FFFF00">
+            <input type="text" id="custom-light-hex" value="#FFFF00" placeholder="#FFFFFF">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="generateCustom()">Gerar QR Code Personalizado</button>
+
+      <div class="loading" id="custom-loading">
+        <div class="spinner"></div>
+        Gerando QR Code...
+      </div>
+
+      <div class="result" id="custom-result">
+        <img id="custom-qr" alt="QR Code">
+        <button class="btn btn-secondary" onclick="downloadQR('custom-qr', 'qrcode-custom.png')">Baixar QR Code</button>
+      </div>
+    </div>
+
+    <!-- Tab 3: QR Code para WiFi -->
+    <div id="wifi" class="tab-content">
+      <div class="example">
+        <strong>Compartilhe WiFi:</strong> Escaneie o QR Code para conectar automaticamente!
+      </div>
+
+      <div class="form-group">
+        <label for="wifi-ssid">Nome da Rede (SSID)</label>
+        <input type="text" id="wifi-ssid" placeholder="MinhaRedeWiFi" value="MinhaRede">
+      </div>
+
+      <div class="form-group">
+        <label for="wifi-password">Senha</label>
+        <input type="text" id="wifi-password" placeholder="senha123" value="senha123">
+      </div>
+
+      <div class="form-group">
+        <label for="wifi-encryption">Tipo de Segurança</label>
+        <select id="wifi-encryption">
+          <option value="WPA">WPA/WPA2</option>
+          <option value="WEP">WEP</option>
+          <option value="nopass">Sem Senha</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="wifi-width">Tamanho (pixels)</label>
+        <input type="number" id="wifi-width" value="400" min="100" max="1000">
+      </div>
+
+      <button class="btn" onclick="generateWiFi()">Gerar QR Code WiFi</button>
+
+      <div class="loading" id="wifi-loading">
+        <div class="spinner"></div>
+        Gerando QR Code...
+      </div>
+
+      <div class="result" id="wifi-result">
+        <img id="wifi-qr" alt="QR Code WiFi">
+        <button class="btn btn-secondary" onclick="downloadQR('wifi-qr', 'qrcode-wifi.png')">Baixar QR Code</button>
+      </div>
+    </div>
+
+    <!-- Tab 4: QR Code para vCard (Contato) -->
+    <div id="vcard" class="tab-content">
+      <div class="example">
+        <strong>Cartão de Visita:</strong> Compartilhe seu contato digitalmente!
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-name">Nome Completo</label>
+        <input type="text" id="vcard-name" placeholder="João Silva" value="João Silva">
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-phone">Telefone</label>
+        <input type="tel" id="vcard-phone" placeholder="+5531999887766" value="+5531999887766">
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-email">E-mail</label>
+        <input type="email" id="vcard-email" placeholder="joao@email.com" value="joao@email.com">
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-organization">Empresa (opcional)</label>
+        <input type="text" id="vcard-organization" placeholder="Minha Empresa">
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-website">Website (opcional)</label>
+        <input type="url" id="vcard-website" placeholder="https://meusite.com">
+      </div>
+
+      <div class="form-group">
+        <label for="vcard-width">Tamanho (pixels)</label>
+        <input type="number" id="vcard-width" value="400" min="100" max="1000">
+      </div>
+
+      <button class="btn" onclick="generateVCard()">Gerar QR Code de Contato</button>
+
+      <div class="loading" id="vcard-loading">
+        <div class="spinner"></div>
+        Gerando QR Code...
+      </div>
+
+      <div class="result" id="vcard-result">
+        <img id="vcard-qr" alt="QR Code vCard">
+        <button class="btn btn-secondary" onclick="downloadQR('vcard-qr', 'qrcode-contato.png')">Baixar QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sincronizar color pickers com inputs hex
+    document.getElementById('custom-dark').addEventListener('input', (e) => {
+      document.getElementById('custom-dark-hex').value = e.target.value;
+    });
+    document.getElementById('custom-dark-hex').addEventListener('input', (e) => {
+      document.getElementById('custom-dark').value = e.target.value;
+    });
+    document.getElementById('custom-light').addEventListener('input', (e) => {
+      document.getElementById('custom-light-hex').value = e.target.value;
+    });
+    document.getElementById('custom-light-hex').addEventListener('input', (e) => {
+      document.getElementById('custom-light').value = e.target.value;
+    });
+
+    // Função para trocar abas
+    function showTab(tabName) {
+      // Remover active de todas as abas
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      // Adicionar active na aba clicada
+      event.target.classList.add('active');
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    // Gerar QR Code Simples
+    async function generateSimple() {
+      const text = document.getElementById('simple-text').value;
+      const width = document.getElementById('simple-width').value;
+
+      if (!text) {
+        alert('Por favor, digite uma URL ou texto!');
+        return;
+      }
+
+      showLoading('simple', true);
+      hideResult('simple');
+
+      try {
+        const url = `/api/generate?text=${encodeURIComponent(text)}&width=${width}`;
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error('Erro ao gerar QR Code');
+
+        const blob = await response.blob();
+        const imageUrl = URL.createObjectURL(blob);
+
+        document.getElementById('simple-qr').src = imageUrl;
+        showResult('simple');
+      } catch (error) {
+        alert('Erro ao gerar QR Code: ' + error.message);
+      } finally {
+        showLoading('simple', false);
+      }
+    }
+
+    // Gerar QR Code Personalizado
+    async function generateCustom() {
+      const text = document.getElementById('custom-text').value;
+      const width = document.getElementById('custom-width').value;
+      const dark = document.getElementById('custom-dark-hex').value;
+      const light = document.getElementById('custom-light-hex').value;
+
+      if (!text) {
+        alert('Por favor, digite uma URL ou texto!');
+        return;
+      }
+
+      showLoading('custom', true);
+      hideResult('custom');
+
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: text,
+            options: {
+              width: parseInt(width),
+              color: {
+                dark: dark,
+                light: light
+              }
+            }
+          })
+        });
+
+        if (!response.ok) throw new Error('Erro ao gerar QR Code');
+
+        const data = await response.json();
+        document.getElementById('custom-qr').src = data.qrCode;
+        showResult('custom');
+      } catch (error) {
+        alert('Erro ao gerar QR Code: ' + error.message);
+      } finally {
+        showLoading('custom', false);
+      }
+    }
+
+    // Gerar QR Code WiFi
+    async function generateWiFi() {
+      const ssid = document.getElementById('wifi-ssid').value;
+      const password = document.getElementById('wifi-password').value;
+      const encryption = document.getElementById('wifi-encryption').value;
+      const width = document.getElementById('wifi-width').value;
+
+      if (!ssid) {
+        alert('Por favor, digite o nome da rede WiFi!');
+        return;
+      }
+
+      if (!password && encryption !== 'nopass') {
+        alert('Por favor, digite a senha do WiFi!');
+        return;
+      }
+
+      showLoading('wifi', true);
+      hideResult('wifi');
+
+      try {
+        const response = await fetch('/api/wifi', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ssid: ssid,
+            password: password,
+            encryption: encryption,
+            hidden: false,
+            options: {
+              width: parseInt(width)
+            }
+          })
+        });
+
+        if (!response.ok) throw new Error('Erro ao gerar QR Code');
+
+        const data = await response.json();
+        document.getElementById('wifi-qr').src = data.qrCode;
+        showResult('wifi');
+      } catch (error) {
+        alert('Erro ao gerar QR Code WiFi: ' + error.message);
+      } finally {
+        showLoading('wifi', false);
+      }
+    }
+
+    // Gerar QR Code vCard
+    async function generateVCard() {
+      const name = document.getElementById('vcard-name').value;
+      const phone = document.getElementById('vcard-phone').value;
+      const email = document.getElementById('vcard-email').value;
+      const organization = document.getElementById('vcard-organization').value;
+      const website = document.getElementById('vcard-website').value;
+      const width = document.getElementById('vcard-width').value;
+
+      if (!name) {
+        alert('Por favor, digite o nome!');
+        return;
+      }
+
+      showLoading('vcard', true);
+      hideResult('vcard');
+
+      try {
+        const response = await fetch('/api/vcard', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            phone: phone,
+            email: email,
+            organization: organization,
+            website: website,
+            options: {
+              width: parseInt(width)
+            }
+          })
+        });
+
+        if (!response.ok) throw new Error('Erro ao gerar QR Code');
+
+        const data = await response.json();
+        document.getElementById('vcard-qr').src = data.qrCode;
+        showResult('vcard');
+      } catch (error) {
+        alert('Erro ao gerar QR Code de contato: ' + error.message);
+      } finally {
+        showLoading('vcard', false);
+      }
+    }
+
+    // Baixar QR Code
+    function downloadQR(imgId, filename) {
+      const img = document.getElementById(imgId);
+      const link = document.createElement('a');
+      link.href = img.src;
+      link.download = filename;
+      link.click();
+    }
+
+    // Mostrar/Ocultar Loading
+    function showLoading(tab, show) {
+      const loading = document.getElementById(`${tab}-loading`);
+      if (show) {
+        loading.classList.add('show');
+      } else {
+        loading.classList.remove('show');
+      }
+    }
+
+    // Mostrar Resultado
+    function showResult(tab) {
+      document.getElementById(`${tab}-result`).classList.add('show');
+    }
+
+    // Ocultar Resultado
+    function hideResult(tab) {
+      document.getElementById(`${tab}-result`).classList.remove('show');
+    }
+  </script>
+</body>
+</html>
